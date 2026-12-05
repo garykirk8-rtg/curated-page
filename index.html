@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Curated Page — Desktop & Mobile Email Preview</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF7F0',
+            parchmentDark: '#F1E9DD',
+            ivory: '#FFFDF9',
+            burgundy: '#6B1D2A',
+            burgundyDark: '#51141E',
+            navy: '#1C2B3A',
+            navyLight: '#2C4054',
+            gold: '#B89146',
+            goldLight: '#D4B062',
+            goldTint: '#FDF8EC',
+            ink: '#22201E',
+            muted: '#58524C'
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            serif: ['"Lora"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #E7E2D8;
+      color: #22201E;
+    }
+
+    /* Device Frame Transitions */
+    .device-shell {
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.35s ease;
+    }
+
+    /* Mobile Phone Bezel Styling */
+    .phone-frame {
+      width: 390px;
+      max-width: 100%;
+      border: 12px solid #1C2B3A;
+      border-radius: 40px;
+      box-shadow: 0 25px 55px -12px rgba(28, 43, 58, 0.38);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    /* Desktop Inbox Window Styling */
+    .desktop-frame {
+      width: 780px;
+      max-width: 100%;
+      border: 1px solid #C8BFB0;
+      border-radius: 14px;
+      box-shadow: 0 20px 45px -12px rgba(28, 43, 58, 0.22);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    /* Hide scrollbar inside simulated viewport while keeping scrollability */
+    .email-viewport::-webkit-scrollbar {
+      width: 6px;
+    }
+    .email-viewport::-webkit-scrollbar-thumb {
+      background-color: rgba(28, 43, 58, 0.2);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       TOP PREVIEW TOOLBAR (DESKTOP vs. PHONE SWITCHER)
+       ========================================================= -->
+  <header class="sticky top-0 z-30 bg-navy text-parchment border-b-2 border-gold shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-goldLight font-semibold">
+          Monthly Email Dispatch Preview
+        </p>
+        <h1 class="font-display text-lg sm:text-xl font-bold text-white">
+          The Curated Page — Inbox Rendering
+        </h1>
+      </div>
+
+      <!-- Device Toggle Controls -->
+      <div class="flex items-center gap-2 bg-navyLight p-1 rounded-xl border border-white/15">
+        <button
+          id="btn-desktop"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gold text-navy shadow-xs transition cursor-pointer"
+        >
+          <span>💻</span>
+          <span>Computer View</span>
+        </button>
+        <button
+          id="btn-mobile"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-parchment hover:bg-white/10 transition cursor-pointer"
+        >
+          <span>📱</span>
+          <span>Phone View</span>
+        </button>
+      </div>
+
+      <!-- Copy Raw HTML Email Code Button -->
+      <button
+        id="copy-email-html-btn"
+        type="button"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-burgundy hover:bg-burgundyDark border border-gold/40 text-sm font-semibold text-white transition cursor-pointer"
+      >
+        <span>📋</span>
+        <span id="copy-html-label">Copy Email HTML</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Helpful Explanation Banner -->
+  <div class="max-w-4xl mx-auto px-4 pt-5 pb-2 text-center">
+    <p class="text-xs sm:text-sm text-navy/85 bg-ivory/90 border border-[#D8CBB8] rounded-xl px-4 py-2.5 inline-block shadow-2xs">
+      <strong>How this works in her inbox:</strong> Email apps block JavaScript, so this email uses rock-solid HTML table styling with big, tap-friendly buttons that launch her full interactive catalog (or add straight to Amazon) in one tap.
+    </p>
+  </div>
+
+  <!-- =========================================================
+       SIMULATED EMAIL CLIENT STAGE
+       ========================================================= -->
+  <main class="flex-1 flex flex-col items-center justify-start px-3 sm:px-6 py-5">
+    <div id="device-shell" class="device-shell desktop-frame">
+
+      <!-- Simulated Device Top Bar (Changes between Browser/Desktop & iPhone Status Bar) -->
+      <div id="device-chrome-desktop" class="bg-[#F3F4F6] border-b border-gray-200 px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+          <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+          <span class="ml-2 text-xs font-medium text-gray-500">Inbox — Gmail / Apple Mail (Desktop)</span>
+        </div>
+        <span class="text-xs text-gray-400">600px Email Width</span>
+      </div>
+
+      <div id="device-chrome-mobile" class="hidden bg-navy text-white px-6 pt-2.5 pb-2 flex items-center justify-between text-xs font-semibold">
+        <span>9:41</span>
+        <div class="w-24 h-4 bg-black rounded-full"></div>
+        <span>5G &bull; 100%</span>
+      </div>
+
+      <!-- Simulated Email Client Header (From / Subject / Preheader) -->
+      <div class="bg-white border-b border-gray-200 px-5 py-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-navy text-goldLight border border-gold flex items-center justify-center font-display font-bold text-sm shrink-0">
+              CP
+            </div>
+            <div>
+              <p class="text-sm font-bold text-gray-900">
+                The Curated Page <span class="font-normal text-gray-500">&lt;bookclub@thecuratedpage.com&gt;</span>
+              </p>
+              <p class="text-xs text-gray-500">To: Mom &bull; Dec 1, 2026 at 8:00 AM</p>
+            </div>
+          </div>
+          <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
+            Monthly Issue
+          </span>
+        </div>
+        <h2 class="mt-3 text-base sm:text-lg font-bold text-gray-900 leading-snug">
+          📚 Your December Book Club Catalog: John Grisham, Danielle Steel &amp; 19 More Hardcovers
+        </h2>
+      </div>
+
+      <!-- =========================================================
+           ACTUAL HTML EMAIL BODY (TABLE-BASED & RESPONSIVE)
+           ========================================================= -->
+      <div id="email-html-source" class="email-viewport max-h-[74vh] overflow-y-auto bg-[#FAF7F0]">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FAF7F0; margin:0; padding:0; width:100%;">
+          <tr>
+            <td align="center" style="padding:20px 12px 32px 12px;">
+
+              <!-- 600px Centered Email Container -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px; width:100%; background-color:#FFFDF9; border:1px solid #DFD3C3; border-radius:12px; overflow:hidden; box-shadow:0 4px 16px rgba(28,43,58,0.07);">
+
+                <!-- Top Navy & Gold Masthead Banner -->
+                <tr>
+                  <td align="center" style="background-color:#1C2B3A; padding:26px 24px 22px 24px; border-bottom:3px solid #B89146;">
+                    <p style="margin:0 0 6px 0; font-family:Arial, sans-serif; font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:#D4B062; font-weight:bold;">
+                      Hardcover Editions &bull; Curated For You
+                    </p>
+                    <h1 style="margin:0; font-family:Georgia, 'Times New Roman', serif; font-size:32px; line-height:1.15; color:#FAF7F0; font-weight:bold;">
+                      The Curated Page
+                    </h1>
+                    <p style="margin:8px 0 0 0; font-family:Georgia, 'Times New Roman', serif; font-style:italic; font-size:15px; color:#E5DCCB;">
+                      Volume I, Issue 1 &bull; December 2026
+                    </p>
+                  </td>
+                </tr>
+
+                <!-- Personal Greeting & Primary CTA to Interactive Web Catalog -->
+                <tr>
+                  <td style="padding:24px 24px 18px 24px;">
+                    <p style="margin:0 0 12px 0; font-family:Georgia, 'Times New Roman', serif; font-size:16px; line-height:1.6; color:#22201E;">
+                      Hi Mom,
+                    </p>
+                    <p style="margin:0 0 16px 0; font-family:Georgia, 'Times New Roman', serif; font-size:16px; line-height:1.6; color:#22201E;">
+                      Your December hardcover book club catalog is ready! This month features brand-new thrillers from <strong>John Grisham</strong> and <strong>Patricia Cornwell</strong>, sweeping drama from <strong>Danielle Steel</strong>, plus 16 more hand-picked mysteries and book club favorites.
+                    </p>
+
+                    <!-- Big Interactive Catalog Button -->
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 8px 0;">
+                      <tr>
+                        <td align="center" style="background-color:#FAF7F0; border:1px solid #D4B062; border-radius:10px; padding:18px 16px;">
+                          <p style="margin:0 0 10px 0; font-family:Arial, sans-serif; font-size:13px; color:#58524C;">
+                            Want to check off books you’ve already read or browse all 21 covers?
+                          </p>
+                          <a href="https://yourusername.github.io/curated-page/" target="_blank" rel="noopener noreferrer" style="display:inline-block; background-color:#6B1D2A; color:#FFFFFF; font-family:Arial, sans-serif; font-size:16px; font-weight:bold; text-decoration:none; padding:14px 26px; border-radius:8px; border:1px solid #51141E;">
+                            📖 Open Interactive Catalog (21 Books)
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Divider -->
+                <tr>
+                  <td style="padding:0 24px;">
+                    <div style="border-top:3px double #B89146; height:1px;"></div>
+                  </td>
+                </tr>
+
+                <!-- =====================================================
+                     MAIN FEATURED SELECTION CARD
+                     ===================================================== -->
+                <tr>
+                  <td style="padding:22px 24px 12px 24px;">
+                    <p style="margin:0 0 4px 0; font-family:Arial, sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#6B1D2A; font-weight:bold;">
+                      ★ Main Selection &bull; Hardcover
+                    </p>
+                    <h2 style="margin:0 0 14px 0; font-family:Georgia, 'Times New Roman', serif; font-size:24px; color:#1C2B3A; font-weight:bold;">
+                      This Month’s Spotlight Title
+                    </h2>
+
+                    <!-- Featured Box -->
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FAF7F0; border:2px solid #D4B062; border-radius:10px; overflow:hidden;">
+                      <tr>
+                        <td style="padding:18px;">
+                          <!-- Cover + Details Row (Stacks cleanly on narrow screens) -->
+                          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                              <td valign="top" style="width:128px; padding-right:16px; padding-bottom:12px;">
+                                <img
+                                  src="https://images.randomhouse.com/cover/9780385550543"
+                                  onerror="this.onerror=null; this.src='https://placehold.co/240x360/1C2B3A/D4B062?text=The+French+Illusion';"
+                                  alt="The French Illusion by John Grisham"
+                                  width="120"
+                                  style="display:block; width:120px; height:auto; border-radius:4px; border:1px solid #1C2B3A; box-shadow:0 4px 10px rgba(0,0,0,0.18);"
+                                />
+                              </td>
+                              <td valign="top">
+                                <h3 style="margin:0 0 4px 0; font-family:Georgia, 'Times New Roman', serif; font-size:22px; line-height:1.25; color:#1C2B3A; font-weight:bold;">
+                                  The French Illusion
+                                </h3>
+                                <p style="margin:0 0 8px 0; font-family:Georgia, 'Times New Roman', serif; font-style:italic; font-size:16px; color:#6B1D2A;">
+                                  by John Grisham
+                                </p>
+                                <!-- Rating & Accolade Pill -->
+                                <p style="margin:0 0 10px 0; font-family:Arial, sans-serif; font-size:12px; color:#1C2B3A;">
+                                  <span style="color:#B89146; font-weight:bold;">★★★★★ 4.5</span>
+                                  <span style="color:#58524C;">(Reader Avg)</span>
+                                  &nbsp;&bull;&nbsp;
+                                  <span style="background-color:#F3E6E8; color:#6B1D2A; font-weight:bold; padding:2px 6px; border-radius:4px;">✦ #1 NYT Bestseller</span>
+                                </p>
+                                <p style="margin:0; font-family:Georgia, 'Times New Roman', serif; font-size:14px; line-height:1.55; color:#22201E;">
+                                  A Paris honeymoon turns into an international kidnapping nightmare in the French countryside—pulling a young lawyer into a covert CIA operation. Brisk, smart suspense with unforgettable twists.
+                                </p>
+                              </td>
+                            </tr>
+                          </table>
+
+                          <!-- Direct One-Click Amazon Buttons -->
+                          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:14px;">
+                            <tr>
+                              <td style="padding-bottom:8px;">
+                                <a href="https://www.amazon.com/gp/aws/cart/add.html?ASIN.1=0385550545&Quantity.1=1" target="_blank" rel="noopener noreferrer" style="display:block; text-align:center; background-color:#6B1D2A; color:#FFFFFF; font-family:Arial, sans-serif; font-size:15px; font-weight:bold; text-decoration:none; padding:13px 16px; border-radius:8px;">
+                                  🛒 Add Hardcover to Amazon Cart
+                                </a>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <a href="https://www.amazon.com/dp/0385550545" target="_blank" rel="noopener noreferrer" style="display:block; text-align:center; background-color:#FFFDF9; color:#1C2B3A; font-family:Arial, sans-serif; font-size:13px; font-weight:bold; text-decoration:none; padding:10px 14px; border-radius:8px; border:1px solid #D8CBB8;">
+                                  Read Full Description &amp; Reviews on Amazon ↗
+                                </a>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- =====================================================
+                     ALTERNATE HIGHLIGHTS (COMPACT EMAIL ROWS)
+                     ===================================================== -->
+                <tr>
+                  <td style="padding:16px 24px 8px 24px;">
+                    <div style="border-top:1px solid #E6DCCF; padding-top:18px;">
+                      <p style="margin:0 0 4px 0; font-family:Arial, sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#6B1D2A; font-weight:bold;">
+                        More December Highlights
+                      </p>
+                      <h2 style="margin:0 0 14px 0; font-family:Georgia, 'Times New Roman', serif; font-size:21px; color:#1C2B3A; font-weight:bold;">
+                        Alternate Hardcover Picks
+                      </h2>
+                    </div>
+
+                    <!-- Alternate 1: Danielle Steel -->
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFDF9; border:1px solid #DFD3C3; border-radius:10px; margin-bottom:14px;">
+                      <tr>
+                        <td style="padding:14px;">
+                          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                              <td valign="top" style="width:84px; padding-right:14px;">
+                                <img
+                                  src="https://images.randomhouse.com/cover/9780593973080"
+                                  onerror="this.onerror=null; this.src='https://placehold.co/160x240/6B1D2A/FAF7F0?text=A+Womans+Place';"
+                                  alt="A Woman's Place by Danielle Steel"
+                                  width="76"
+                                  style="display:block; width:76px; height:auto; border-radius:4px; border:1px solid #6B1D2A;"
+                                />
+                              </td>
+                              <td valign="top">
+                                <span style="font-family:Arial, sans-serif; font-size:10px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; color:#6B1D2A;">
+                                  Romance &amp; Drama &bull; NYT Bestseller
+                                </span>
+                                <h3 style="margin:2px 0; font-family:Georgia, 'Times New Roman', serif; font-size:18px; color:#1C2B3A; font-weight:bold;">
+                                  A Woman’s Place
+                                </h3>
+                                <p style="margin:0 0 6px 0; font-family:Georgia, 'Times New Roman', serif; font-style:italic; font-size:14px; color:#58524C;">
+                                  by Danielle Steel &bull; <span style="color:#B89146; font-style:normal; font-weight:bold;">★★★★☆ 4.4</span>
+                                </p>
+                                <p style="margin:0 0 10px 0; font-family:Georgia, 'Times New Roman', serif; font-size:13px; line-height:1.5; color:#22201E;">
+                                  A bold young woman defies early-1900s expectations to love and lead on her own terms—classic Danielle Steel warmth and glamour.
+                                </p>
+                                <a href="https://www.amazon.com/gp/aws/cart/add.html?ASIN.1=0593973089&Quantity.1=1" target="_blank" rel="noopener noreferrer" style="display:inline-block; background-color:#6B1D2A; color:#FFFFFF; font-family:Arial, sans-serif; font-size:13px; font-weight:bold; text-decoration:none; padding:9px 14px; border-radius:6px; margin-right:6px; margin-bottom:4px;">
+                                  🛒 Add to Cart
+                                </a>
+                                <a href="https://www.amazon.com/dp/0593973089" target="_blank" rel="noopener noreferrer" style="display:inline-block; background-color:#FAF7F0; color:#1C2B3A; font-family:Arial, sans-serif; font-size:13px; font-weight:bold; text-decoration:none; padding:8px 12px; border-radius:6px; border:1px solid #D8CBB8; margin-bottom:4px;">
+                                  Details ↗
+                                </a>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Alternate 2: J.D. Robb -->
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFDF9; border:1px solid #DFD3C3; border-radius:10px; margin-bottom:14px;">
+                      <tr>
+                        <td style="padding:14px;">
+                          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                              <td valign="top" style="width:84px; padding-right:14px;">
+                                <img
+                                  src="https://books.google.com/books/content?id=ic-fEQAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api"
+                                  onerror="this.onerror=null; this.src='https://placehold.co/160x240/24303C/D4B062?text=Fury+in+Death';"
+                                  alt="Fury in Death by J.D. Robb"
+                                  width="76"
+                                  style="display:block; width:76px; height:auto; border-radius:4px; border:1px solid #24303C;"
+                                />
+                              </td>
+                              <td valign="top">
+                                <span style="font-family:Arial, sans-serif; font-size:10px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; color:#6B1D2A;">
+                                  In Death #63 &bull; NYT Bestseller
+                                </span>
+                                <h3 style="margin:2px 0; font-family:Georgia, 'Times New Roman', serif; font-size:18px; color:#1C2B3A; font-weight:bold;">
+                                  Fury in Death
+                                </h3>
+                                <p style="margin:0 0 6px 0; font-family:Georgia, 'Times New Roman', serif; font-style:italic; font-size:14px; color:#58524C;">
+                                  by J.D. Robb &bull; <span style="color:#B89146; font-style:normal; font-weight:bold;">★★★★★ 4.7</span>
+                                </p>
+                                <p style="margin:0 0 10px 0; font-family:Georgia, 'Times New Roman', serif; font-size:13px; line-height:1.5; color:#22201E;">
+                                  Lt. Eve Dallas investigates a chilling string of crimes where ordinary accidents mask a deep vein of vengeance.
+                                </p>
+                                <a href="https://www.amazon.com/gp/aws/cart/add.html?ASIN.1=1250414563&Quantity.1=1" target="_blank" rel="noopener noreferrer" style="display:inline-block; background-color:#6B1D2A; color:#FFFFFF; font-family:Arial, sans-serif; font-size:13px; font-weight:bold; text-decoration:none; padding:9px 14px; border-radius:6px; margin-right:6px; margin-bottom:4px;">
+                                  🛒 Add to Cart
+                                </a>
+                                <a href="https://www.amazon.com/dp/1250414563" target="_blank" rel="noopener noreferrer" style="display:inline-block; background-color:#FAF7F0; color:#1C2B3A; font-family:Arial, sans-serif; font-size:13px; font-weight:bold; text-decoration:none; padding:8px 12px; border-radius:6px; border:1px solid #D8CBB8; margin-bottom:4px;">
+                                  Details ↗
+                                </a>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Alternate 3: Patricia Cornwell -->
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFDF9; border:1px solid #DFD3C3; border-radius:10px; margin-bottom:14px;">
+                      <tr>
+                        <td style="padding:14px;">
+                          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                              <td valign="top" style="width:84px; padding-right:14px;">
+                                <img
+                                  src="https://covers.openlibrary.org/b/isbn/9781538773963-L.jpg?default=false"
+                                  onerror="this.onerror=null; this.src='https://placehold.co/160x240/5A1A1A/FAF7F0?text=Sharp+Force';"
+                                  alt="Sharp Force by Patricia Cornwell"
+                                  width="76"
+                                  style="display:block; width:76px; height:auto; border-radius:4px; border:1px solid #5A1A1A;"
+                                />
+                              </td>
+                              <td valign="top">
+                                <span style="font-family:Arial, sans-serif; font-size:10px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; color:#6B1D2A;">
+                                  Kay Scarpetta #29 &bull; Forensic Thriller
+                                </span>
+                                <h3 style="margin:2px 0; font-family:Georgia, 'Times New Roman', serif; font-size:18px; color:#1C2B3A; font-weight:bold;">
+                                  Sharp Force
+                                </h3>
+                                <p style="margin:0 0 6px 0; font-family:Georgia, 'Times New Roman', serif; font-style:italic; font-size:14px; color:#58524C;">
+                                  by Patricia Cornwell &bull; <span style="color:#B89146; font-style:normal; font-weight:bold;">★★★★☆ 4.3</span>
+                                </p>
+                                <p style="margin:0 0 10px 0; font-family:Georgia, 'Times New Roman', serif; font-size:13px; line-height:1.5; color:#22201E;">
+                                  On Christmas morning, chief medical examiner Dr. Kay Scarpetta is called to Mercy Island to hunt a killer stalking Northern Virginia.
+                                </p>
+                                <a href="https://www.amazon.com/gp/aws/cart/add.html?ASIN.1=1538773961&Quantity.1=1" target="_blank" rel="noopener noreferrer" style="display:inline-block; background-color:#6B1D2A; color:#FFFFFF; font-family:Arial, sans-serif; font-size:13px; font-weight:bold; text-decoration:none; padding:9px 14px; border-radius:6px; margin-right:6px; margin-bottom:4px;">
+                                  🛒 Add to Cart
+                                </a>
+                                <a href="https://www.amazon.com/dp/1538773961" target="_blank" rel="noopener noreferrer" style="display:inline-block; background-color:#FAF7F0; color:#1C2B3A; font-family:Arial, sans-serif; font-size:13px; font-weight:bold; text-decoration:none; padding:8px 12px; border-radius:6px; border:1px solid #D8CBB8; margin-bottom:4px;">
+                                  Details ↗
+                                </a>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Alternate 4: Tana French -->
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFDF9; border:1px solid #DFD3C3; border-radius:10px; margin-bottom:10px;">
+                      <tr>
+                        <td style="padding:14px;">
+                          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                              <td valign="top" style="width:84px; padding-right:14px;">
+                                <img
+                                  src="https://images.randomhouse.com/cover/9780593493465"
+                                  onerror="this.onerror=null; this.src='https://placehold.co/160x240/1D3B2A/D4B062?text=The+Keeper';"
+                                  alt="The Keeper by Tana French"
+                                  width="76"
+                                  style="display:block; width:76px; height:auto; border-radius:4px; border:1px solid #1D3B2A;"
+                                />
+                              </td>
+                              <td valign="top">
+                                <span style="font-family:Arial, sans-serif; font-size:10px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; color:#6B1D2A;">
+                                  Literary Mystery &bull; NYT Editors’ Choice
+                                </span>
+                                <h3 style="margin:2px 0; font-family:Georgia, 'Times New Roman', serif; font-size:18px; color:#1C2B3A; font-weight:bold;">
+                                  The Keeper
+                                </h3>
+                                <p style="margin:0 0 6px 0; font-family:Georgia, 'Times New Roman', serif; font-style:italic; font-size:14px; color:#58524C;">
+                                  by Tana French &bull; <span style="color:#B89146; font-style:normal; font-weight:bold;">★★★★☆ 4.4</span>
+                                </p>
+                                <p style="margin:0 0 10px 0; font-family:Georgia, 'Times New Roman', serif; font-size:13px; line-height:1.5; color:#22201E;">
+                                  In a remote Irish village, a young woman’s death in the river splits the townland in two, unearthing generations of secrets.
+                                </p>
+                                <a href="https://www.amazon.com/gp/aws/cart/add.html?ASIN.1=059349346X&Quantity.1=1" target="_blank" rel="noopener noreferrer" style="display:inline-block; background-color:#6B1D2A; color:#FFFFFF; font-family:Arial, sans-serif; font-size:13px; font-weight:bold; text-decoration:none; padding:9px 14px; border-radius:6px; margin-right:6px; margin-bottom:4px;">
+                                  🛒 Add to Cart
+                                </a>
+                                <a href="https://www.amazon.com/dp/059349346X" target="_blank" rel="noopener noreferrer" style="display:inline-block; background-color:#FAF7F0; color:#1C2B3A; font-family:Arial, sans-serif; font-size:13px; font-weight:bold; text-decoration:none; padding:8px 12px; border-radius:6px; border:1px solid #D8CBB8; margin-bottom:4px;">
+                                  Details ↗
+                                </a>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- =====================================================
+                     16 HIGHLY RECOMMENDED TEASER BAND
+                     ===================================================== -->
+                <tr>
+                  <td style="padding:12px 24px 24px 24px;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#1C2B3A; border:2px solid #B89146; border-radius:10px;">
+                      <tr>
+                        <td align="center" style="padding:22px 20px;">
+                          <p style="margin:0 0 6px 0; font-family:Arial, sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#D4B062; font-weight:bold;">
+                            Plus 16 More Hardcover Recommendations
+                          </p>
+                          <h3 style="margin:0 0 8px 0; font-family:Georgia, 'Times New Roman', serif; font-size:21px; color:#FAF7F0; font-weight:bold;">
+                            Browse the Full December Catalog
+                          </h3>
+                          <p style="margin:0 0 16px 0; font-family:Georgia, 'Times New Roman', serif; font-size:14px; line-height:1.55; color:#E5DCCB;">
+                            Includes new hardcovers by <strong>Michael Connelly</strong>, <strong>Louise Penny</strong>, <strong>Elizabeth Strout</strong>, <strong>Kristin Hannah</strong>, <strong>David Baldacci</strong>, <strong>Nora Roberts</strong>, and 10 more—with one-click buttons to mark titles you’ve already read.
+                          </p>
+                          <a href="https://yourusername.github.io/curated-page/#recommended-section" target="_blank" rel="noopener noreferrer" style="display:inline-block; background-color:#B89146; color:#1C2B3A; font-family:Arial, sans-serif; font-size:15px; font-weight:bold; text-decoration:none; padding:13px 24px; border-radius:8px;">
+                            View All 21 Books &amp; Interactive Reading Log →
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Email Footer -->
+                <tr>
+                  <td align="center" style="background-color:#F1E9DD; padding:18px 24px; border-top:1px solid #DFD3C3;">
+                    <p style="margin:0 0 4px 0; font-family:Georgia, 'Times New Roman', serif; font-size:14px; font-weight:bold; color:#1C2B3A;">
+                      The Curated Page &bull; Personal Book Club
+                    </p>
+                    <p style="margin:0; font-family:Arial, sans-serif; font-size:12px; color:#58524C;">
+                      Simply reply to this email anytime with authors or series you’d like to see next month!
+                    </p>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const shell = document.getElementById('device-shell');
+      const btnDesktop = document.getElementById('btn-desktop');
+      const btnMobile = document.getElementById('btn-mobile');
+      const chromeDesktop = document.getElementById('device-chrome-desktop');
+      const chromeMobile = document.getElementById('device-chrome-mobile');
+      const copyBtn = document.getElementById('copy-email-html-btn');
+      const copyLabel = document.getElementById('copy-html-label');
+
+      // Switch to Desktop Inbox Preview
+      btnDesktop.addEventListener('click', () => {
+        shell.classList.remove('phone-frame');
+        shell.classList.add('desktop-frame');
+        chromeDesktop.classList.remove('hidden');
+        chromeMobile.classList.add('hidden');
+
+        btnDesktop.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gold text-navy shadow-xs transition cursor-pointer';
+        btnMobile.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-parchment hover:bg-white/10 transition cursor-pointer';
+      });
+
+      // Switch to Mobile Phone Inbox Preview
+      btnMobile.addEventListener('click', () => {
+        shell.classList.remove('desktop-frame');
+        shell.classList.add('phone-frame');
+        chromeDesktop.classList.add('hidden');
+        chromeMobile.classList.remove('hidden');
+
+        btnMobile.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-gold text-navy shadow-xs transition cursor-pointer';
+        btnDesktop.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-parchment hover:bg-white/10 transition cursor-pointer';
+      });
+
+      // Copy standalone HTML email snippet to clipboard
+      copyBtn.addEventListener('click', () => {
+        const emailInner = document.getElementById('email-html-source').innerHTML;
+        const fullEmailDoc = `<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The Curated Page — December 2026</title></head>\n<body style="margin:0;padding:0;background-color:#FAF7F0;">\n${emailInner}\n</body>\n</html>`;
+
+        const temp = document.createElement('textarea');
+        temp.value = fullEmailDoc;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+
+        try {
+          document.execCommand('copy');
+          copyLabel.textContent = 'Copied Email HTML!';
+          setTimeout(() => {
+            copyLabel.textContent = 'Copy Email HTML';
+          }, 2500);
+        } catch (err) {
+          console.warn('Copy failed:', err);
+        }
+        document.body.removeChild(temp);
+      });
+    });
+  </script>
+</body>
+</html>
